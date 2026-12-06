@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Xcode
+DerivedData/
+xcuserdata/
+*.xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+LocalMCP.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Temporary icon sources
+icon_source.*
+
+# Local model weights
+*.litertlm
+*.task
+*.gguf
+*.bin
+
+# Private local notes & agent state
+memory.md
+.agents/
+.gemini/
