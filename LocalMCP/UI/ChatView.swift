@@ -16,7 +16,7 @@ struct ChatView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
+            Group {
                 if viewModel.messages.isEmpty {
                     emptyStateView
                 } else {
@@ -45,33 +45,19 @@ struct ChatView: View {
                         }
                     }
                 }
-
-                if viewModel.isGenerating && viewModel.turnPhase != .idle {
-                    phaseBanner
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    if viewModel.isGenerating && viewModel.turnPhase != .idle {
+                        phaseBanner
+                    }
+                    Divider()
+                    inputBar
                 }
-
-                Divider()
-                inputBar
+                .background(.bar)
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Button {
-                            navigate(to: .mcpServers)
-                        } label: {
-                            Label("MCP Servers", systemImage: "server.rack")
-                        }
-                        Button {
-                            navigate(to: .settings)
-                        } label: {
-                            Label("Settings", systemImage: "gearshape")
-                        }
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                    }
-                    .accessibilityLabel("MCP Servers and Settings")
-                }
                 ToolbarItem(placement: .principal) {
                     Menu {
                         ForEach(InferenceProvider.allCases) { provider in
@@ -128,13 +114,6 @@ struct ChatView: View {
                         .accessibilityLabel("New Chat")
                         .disabled(viewModel.messages.isEmpty)
                     }
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button("Done") {
-                        isInputFocused = false
-                    }
-                    .fontWeight(.semibold)
                 }
             }
             .sheet(item: $viewModel.pendingApproval) { approval in
@@ -396,6 +375,26 @@ struct ChatView: View {
             && viewModel.canSendMessages
 
         return HStack(alignment: .bottom, spacing: 10) {
+            if isInputFocused {
+                Button {
+                    isInputFocused = false
+                } label: {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 36, height: 36)
+                        .background(Color(.secondarySystemBackground))
+                        .overlay(
+                            Circle()
+                                .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                        )
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss keyboard")
+                .transition(.opacity.combined(with: .scale(scale: 0.85)))
+            }
+
             TextField("Ask a question…", text: $viewModel.inputText, axis: .vertical)
                 .lineLimit(1...5)
                 .textFieldStyle(.plain)
@@ -437,8 +436,8 @@ struct ChatView: View {
                 .accessibilityLabel("Send")
             }
         }
+        .animation(.snappy(duration: 0.2), value: isInputFocused)
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(.bar)
+        .padding(.vertical, 8)
     }
 }
